@@ -1,7 +1,8 @@
 from sqlalchemy import Column, Integer, String, DateTime
 from sqlalchemy.sql import func
+from sqlalchemy.orm import relationship
 
-from app.database import Base
+from app.db.database import Base
 
 
 class User(Base):
@@ -14,22 +15,38 @@ class User(Base):
     )
 
     username = Column(
-        String,
+        String(50),
         unique=True,
-        index=True
+        index=True,
+        nullable=False
     )
 
     email = Column(
-        String,
+        String(255),
         unique=True,
-        index=True
+        index=True,
+        nullable=False
     )
 
     password_hash = Column(
-        String
+        String(255),
+        nullable=False
     )
 
     created_at = Column(
         DateTime(timezone=True),
-        server_default=func.now()
+        server_default=func.now(),
+        nullable=False
+    )
+
+    # One User -> Many Expenses
+    expenses = relationship(
+        "Expense",
+        back_populates="owner",
+        cascade="all, delete-orphan"
+    )
+    categories = relationship(
+        "Category",
+        back_populates="owner",
+        cascade="all, delete-orphan"
     )

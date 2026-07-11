@@ -1,12 +1,12 @@
-from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-
-from app.database import get_db
+from fastapi import APIRouter, Depends, HTTPException, status
+from app.db.database import get_db
 from app.models.expense import Expense
 from app.schemas.expense import ExpenseCreate, ExpenseResponse
 
 router = APIRouter(prefix="/expenses", tags=["Expenses"])
-print("Qondayee")
+response_model = ExpenseResponse,
+status_code = status.HTTP_201_CREATED
 
 
 @router.post("/", response_model=ExpenseResponse)
