@@ -10,6 +10,12 @@ class BaseRepository(Generic[ModelType]):
     def __init__(self, model: Type[ModelType]):
         self.model = model
 
+    def create(self, db: Session, obj: ModelType) -> ModelType:
+        db.add(obj)
+        db.commit()
+        db.refresh(obj)
+        return obj
+
     def get_by_id(self, db: Session, obj_id: int):
         stmt = select(self.model).where(self.model.id == obj_id)
         return db.execute(stmt).scalar_one_or_none()
@@ -18,12 +24,11 @@ class BaseRepository(Generic[ModelType]):
         stmt = select(self.model)
         return db.execute(stmt).scalars().all()
 
-    def create(self, db: Session, obj):
-        db.add(obj)
+    def update(self, db: Session, obj: ModelType) -> ModelType:
         db.commit()
         db.refresh(obj)
         return obj
 
-    def delete(self, db: Session, obj):
+    def delete(self, db: Session, obj: ModelType):
         db.delete(obj)
         db.commit()
