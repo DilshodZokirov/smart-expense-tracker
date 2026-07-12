@@ -1,18 +1,10 @@
-from sqlalchemy import Column, Integer, String, DateTime
-from sqlalchemy.sql import func
+from sqlalchemy import Column, String
 from sqlalchemy.orm import relationship
+from app.models.base_model import BaseModel
 
-from app.db.database import Base
 
-
-class User(Base):
+class User(BaseModel):
     __tablename__ = "users"
-
-    id = Column(
-        Integer,
-        primary_key=True,
-        index=True
-    )
 
     username = Column(
         String(50),
@@ -33,20 +25,24 @@ class User(Base):
         nullable=False
     )
 
-    created_at = Column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        nullable=False
-    )
-
     # One User -> Many Expenses
     expenses = relationship(
         "Expense",
         back_populates="owner",
         cascade="all, delete-orphan"
     )
+    incomes = relationship(
+        "Income",
+        back_populates="owner",
+        cascade="all, delete-orphan"
+    )
     categories = relationship(
         "Category",
+        back_populates="owner",
+        cascade="all, delete-orphan"
+    )
+    income_categories = relationship(
+        "IncomeCategory",
         back_populates="owner",
         cascade="all, delete-orphan"
     )

@@ -1,33 +1,32 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
+from sqlalchemy import (
+    Column,
+    String,
+    UniqueConstraint
+)
+
+from app.models.base_model import BaseModel
+from app.models.mixins import (
+    OwnershipMixin,
+)
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql import func
-
-from app.db.database import Base
 
 
-class Category(Base):
+class Category(
+    BaseModel,
+    OwnershipMixin
+):
     __tablename__ = "categories"
 
-    id = Column(
-        Integer,
-        primary_key=True,
-        index=True
+    __table_args__ = (
+        UniqueConstraint(
+            "name",
+            "user_id",
+            name="unique_user_category"
+        ),
     )
 
     name = Column(
         String(50),
-        nullable=False
-    )
-
-    user_id = Column(
-        Integer,
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False
-    )
-
-    created_at = Column(
-        DateTime(timezone=True),
-        server_default=func.now(),
         nullable=False
     )
 
